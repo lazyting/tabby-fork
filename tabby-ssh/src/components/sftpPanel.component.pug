@@ -17,27 +17,27 @@
 
     .breadcrumb-spacer.flex-grow-1.h-100((dblclick)='editPath()')
 
-    button.btn.btn-link.btn-sm.flex-shrink-0.d-flex((click)='navigate(path)')
+    button.btn.btn-link.btn-sm.flex-shrink-0.d-flex((click)='navigate(path)', [title]='"Refresh"|translate')
         i.fas.fa-sync-alt.me-1
         div(translate) Refresh
 
-    button.btn.btn-link.btn-sm.flex-shrink-0.d-flex(*ngIf='!showFilter', (click)='showFilter = true')
+    button.btn.btn-link.btn-sm.flex-shrink-0.d-flex(*ngIf='!showFilter', (click)='showFilter = true', [title]='"Filter"|translate')
         i.fas.fa-filter.me-1
         div(translate) Filter
 
-    button.btn.btn-link.btn-sm.flex-shrink-0.d-flex((click)='openCreateDirectoryModal()')
+    button.btn.btn-link.btn-sm.flex-shrink-0.d-flex((click)='openCreateDirectoryModal()', [title]='"Create directory"|translate')
         i.fas.fa-plus.me-1
         div(translate) Create directory
 
-    button.btn.btn-link.btn-sm.flex-shrink-0.d-flex((click)='upload()')
+    button.btn.btn-link.btn-sm.flex-shrink-0.d-flex((click)='upload()', [title]='"Upload files"|translate')
         i.fas.fa-upload.me-1
         div(translate) Upload files
 
-    button.btn.btn-link.btn-sm.flex-shrink-0.d-flex((click)='uploadFolder()')
+    button.btn.btn-link.btn-sm.flex-shrink-0.d-flex((click)='uploadFolder()', [title]='"Upload folder"|translate')
         i.fas.fa-upload.me-1
         div(translate) Upload folder
 
-    button.btn.btn-link.text-decoration-none((click)='close()') !{require('../../../tabby-core/src/icons/times.svg')}
+    button.btn.btn-link.text-decoration-none((click)='close()', [title]='"Close"|translate') !{require('../../../tabby-core/src/icons/times.svg')}
 
 .filter-bar.px-3.py-2.border-bottom(*ngIf='showFilter')
     .input-group
@@ -63,7 +63,8 @@
         button.close((click)='dismissCWDTip()')
             i.fas.fa-close
 
-    div(*ngIf='!sftp', translate) Connecting
+    div(*ngIf='sftpError').alert.alert-danger {{sftpError}}
+    div(*ngIf='!sftp && !sftpError', translate) Connecting
     div(*ngIf='sftp')
         div(*ngIf='fileList === null', translate) Loading
         .list-group.list-group-light(*ngIf='fileList !== null')

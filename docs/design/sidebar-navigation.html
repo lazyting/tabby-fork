@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabby 左侧菜单栏 · 界面设计稿</title>
+<style>
+  :root {
+    --page-bg: #0a0b10;
+    --window-bg: #15171e;
+    --rail-bg: #101218;
+    --tabbar-bg: #171a22;
+    --tab-bg: #1b1e28;
+    --tab-active: #262b38;
+    --panel-bg: #1a1d27;
+    --panel-bg-2: #151822;
+    --border: #2a3040;
+    --border-soft: #222735;
+    --text: #e7eaf1;
+    --muted: #949cad;
+    --dim: #6b7385;
+    --accent: #5b9dff;
+    --accent-soft: rgba(91, 157, 255, 0.14);
+    --green: #45c46a;
+    --orange: #e6a95c;
+    --red: #ef6b6b;
+    --purple: #a78bfa;
+    --mono: 'Cascadia Code', 'Cascadia Mono', Consolas, 'SFMono-Regular', Menlo, monospace;
+    --ui: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(900px 400px at 20% -10%, rgba(91,157,255,.10), transparent 60%),
+      radial-gradient(800px 500px at 100% 0%, rgba(167,139,250,.08), transparent 55%),
+      var(--page-bg);
+    color: var(--text);
+    font-family: var(--ui);
+    min-height: 100vh;
+    padding: 30px 28px 70px;
+  }
+  .page { max-width: 1240px; margin: 0 auto; }
+  .page-head h1 {
+    font-size: 22px;
+    font-weight: 650;
+    letter-spacing: .2px;
+    margin: 0 0 8px;
+  }
+  .page-head p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    max-width: 940px;
+  }
+  .page-head code {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--border-soft);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #bcd3ff;
+  }
+
+  .demo-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 18px 0 14px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .demo-controls .label { margin-right: 2px; }
+  .state-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: #161923;
+    color: #cfd5e2;
+    font-family: var(--ui);
+    font-size: 12px;
+    padding: 6px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: .15s ease;
+  }
+  .state-btn:hover { border-color: #3b4660; background: #1c2030; color: #fff; }
+  .state-btn.active { border-color: rgba(91,157,255,.65); background: var(--accent-soft); color: #cfe2ff; }
+
+  /* ============ App window ============ */
+  .app-window {
+    width: 100%;
+    height: 720px;
+    display: flex;
+    background: var(--window-bg);
+    border: 1px solid #30364a;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.02) inset;
+    position: relative;
+  }
+  .ico { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .ico svg { width: 18px; height: 18px; display: block; }
+
+  /* Left rail */
+  .rail {
+    width: 52px;
+    flex: none;
+    background: var(--rail-bg);
+    border-right: 1px solid var(--border-soft);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 0 10px;
+    gap: 4px;
+    z-index: 40;
+  }
+  .rail-top { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%; }
+  .rail-logo {
+    width: 32px; height: 32px;
+    border-radius: 9px;
+    background: linear-gradient(145deg, #3f7cff, #1d4ed8);
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    margin-bottom: 9px;
+    box-shadow: 0 4px 14px rgba(37,99,235,.35);
+  }
+  .rail-logo svg { width: 19px; height: 19px; }
+  .rail-btn {
+    position: relative;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: #8e96a8;
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .14s, color .14s;
+  }
+  .rail-btn .ico svg { width: 19px; height: 19px; }
+  .rail-btn:hover { background: #1b1f2b; color: #e5e9f2; }
+  .rail-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .rail-btn.active::before {
+    content: '';
+    position: absolute;
+    left: -7px;
+    top: 9px;
+    bottom: 9px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--accent);
+  }
+  .rail-btn[data-type="powershell"]:hover, .rail-btn[data-type="powershell"].active { color: #7fb6ff; }
+  .rail-btn[data-type="ssh"]:hover, .rail-btn[data-type="ssh"].active { color: #72d2b4; }
+  .rail-sep { width: 24px; height: 1px; background: var(--border-soft); margin: 4px 0; }
+  .rail-spacer { flex: 1; }
+  .rail-bottom { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; }
+  .rail-badge {
+    position: absolute;
+    right: 1px;
+    top: 1px;
+    min-width: 14px;
+    height: 14px;
+    padding: 0 3px;
+    border-radius: 7px;
+    background: #24507f;
+    color: #bcdcff;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--rail-bg);
+  }
+  .rail-btn::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: calc(100% + 12px);
+    top: 50%;
+    transform: translateY(-50%) translateX(-3px);
+    background: #0d1018;
+    color: #dbe2ef;
+    border: 1px solid #343c50;
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 11px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .12s ease, transform .12s ease;
+    z-index: 80;
+    box-shadow: 0 6px 18px rgba(0,0,0,.4);
+  }
+  .rail-btn:hover::after { opacity: 1; transform: translateY(-50%) translateX(0); }
+
+  /* Workspace */
+  .workspace {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .tabbar {
+    height: 40px;
+    flex: none;
+    background: var(--tabbar-bg);
+    border-bottom: 1px solid var(--border-soft);
+    display: flex;
+    align-items: stretch;
+    position: relative;
+    z-index: 30;
+    user-select: none;
+  }
+  .tabs {
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 10px 0 11px;
+    min-width: 96px;
+    max-width: 190px;
+    flex: 0 1 auto;
+    color: #9ba3b4;
+    font-size: 12px;
+    cursor: pointer;
+    position: relative;
+    border-right: 1px solid rgba(255,255,255,.035);
+    transition: background .12s, color .12s;
+  }
+  .tab:hover { background: #1e222d; color: #d9dee9; }
+  .tab.active {
+    background: var(--tab-active);
+    color: #fff;
+    box-shadow: inset 0 2px 0 var(--accent);
+  }
+  .tab .tab-ico { color: #8d97aa; display: inline-flex; }
+  .tab .tab-ico svg { width: 14px; height: 14px; }
+  .tab.active .tab-ico { color: var(--accent); }
+  .tab[data-type="powershell"] .tab-ico { color: #79b3ff; }
+  .tab[data-type="ssh"] .tab-ico { color: #6bc9ae; }
+  .tab[data-type="sftp"] .tab-ico { color: #e6b06b; }
+  .tab-title {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tab-close {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: #6f788a;
+    width: 18px; height: 18px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    flex: none;
+  }
+  .tab-close svg { width: 11px; height: 11px; }
+  .tab-close:hover { background: rgba(255,255,255,.1); color: #fff; }
+
+  .tabbar-spacer { flex: 1; min-width: 12px; }
+
+  /* Top + split button */
+  .plus-wrap { position: relative; display: flex; align-items: center; padding: 0 8px 0 2px; }
+  .plus-split {
+    display: flex;
+    align-items: center;
+    border: 1px solid #313a50;
+    border-radius: 7px;
+    background: #1d2230;
+    overflow: hidden;
+    height: 28px;
+    transition: border-color .15s;
+  }
+  .plus-split:hover { border-color: #445273; }
+  .plus-main, .plus-caret {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: #dfe7f7;
+    height: 100%;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--ui);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: .2px;
+  }
+  .plus-main { padding: 0 6px 0 8px; }
+  .plus-main:hover, .plus-caret:hover { background: rgba(91,157,255,.16); }
+  .plus-main .plus-ico svg { width: 14px; height: 14px; display: block; }
+  .plus-caret {
+    width: 23px;
+    justify-content: center;
+    border-left: 1px solid #313a50;
+    color: #aab5ca;
+    padding: 0;
+  }
+  .plus-caret svg { width: 11px; height: 11px; }
+  .plus-menu {
+    position: absolute;
+    top: 35px;
+    right: 0;
+    width: 284px;
+    background: #1b1f2b;
+    border: 1px solid #353d53;
+    border-radius: 10px;
+    box-shadow: 0 18px 48px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.02) inset;
+    padding: 6px;
+    display: none;
+    z-index: 60;
+    user-select: none;
+  }
+  .plus-menu.open { display: block; animation: pop .12s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(.985); } to { opacity: 1; transform: none; } }
+  .menu-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    color: #737d91;
+    padding: 6px 8px 4px;
+  }
+  .menu-item {
+    appearance: none;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: #dce2ee;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: left;
+    font-family: var(--ui);
+    font-size: 12.5px;
+    position: relative;
+  }
+  .menu-item:hover { background: #272e40; }
+  .menu-item .mi-ico { width: 17px; height: 17px; color: #9eb2d8; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .menu-item .mi-ico svg { width: 16px; height: 16px; }
+  .menu-item[data-type="cmd"] .mi-ico { color: #8fd8a8; }
+  .menu-item[data-type="powershell"] .mi-ico { color: #79b3ff; }
+  .menu-item[data-type="ssh"] .mi-ico { color: #72d2b4; }
+  .menu-item[data-type="sftp"] .mi-ico { color: #e6b06b; }
+  .mi-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+  .mi-text span { font-size: 12.5px; color: #e3e8f2; }
+  .mi-text small { font-size: 10.5px; color: #838ca0; font-weight: 400; }
+  .mi-check { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(91,157,255,.18); flex: none; }
+  .mi-subarrow { color: #7e8799; font-size: 15px; line-height: 1; margin-left: 2px; }
+  .menu-sep { height: 1px; background: #2b3243; margin: 5px 4px; }
+  .has-submenu .submenu {
+    display: none;
+    position: absolute;
+    right: calc(100% - 6px);
+    top: -7px;
+    width: 236px;
+    background: #1b1f2b;
+    border: 1px solid #353d53;
+    border-radius: 10px;
+    box-shadow: 0 14px 40px rgba(0,0,0,.5);
+    padding: 6px;
+    z-index: 70;
+  }
+  .has-submenu:hover > .submenu { display: block; }
+  .sub-item .dot { width: 7px; height: 7px; border-radius: 50%; background: #4a5366; margin: 0 4px; flex: none; }
+  .sub-item .dot.on { background: var(--green); box-shadow: 0 0 0 3px rgba(69,196,106,.14); }
+
+  .window-controls {
+    display: flex;
+    align-items: stretch;
+    margin-left: 4px;
+    flex: none;
+  }
+  .wc {
+    width: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: #8f98aa;
+    font-family: var(--ui);
+  }
+  .wc-close:hover { background: #c42b1c; color: white; }
+
+  .content-area {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+    background: #0e1118;
+  }
+  .terminal-area {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    transition: left .18s ease;
+  }
+  .content-area.panel-open .terminal-area { left: 318px; }
+  .terminal {
+    padding: 15px 20px 24px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.58;
+    color: #d6dbe7;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .terminal .t-dim { color: #6f788b; }
+  .terminal .t-green { color: #7ad69a; }
+  .terminal .t-blue { color: #7fb6ff; }
+  .terminal .t-cyan { color: #69cbd4; }
+  .terminal .t-yellow { color: #e6c07b; }
+  .terminal .t-red { color: #ef8a8a; }
+  .terminal .t-purple { color: #b9a3ff; }
+  .cursor {
+    display: inline-block;
+    width: 7px;
+    height: 15px;
+    background: #cdd6e8;
+    vertical-align: -2px;
+    animation: blink 1.1s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .term-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--ui);
+    font-size: 10.5px;
+    color: #8e9bb3;
+    border: 1px solid #2b3244;
+    background: rgba(255,255,255,.025);
+    border-radius: 5px;
+    padding: 2px 7px;
+    margin-bottom: 10px;
+    letter-spacing: .2px;
+  }
+  .term-banner .b-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+  /* SFTP view */
+  .sftp-view {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: #11141c;
+    font-family: var(--ui);
+  }
+  .sftp-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border-soft);
+    background: #151923;
+    flex: none;
+  }
+  .sftp-conn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #cbd4e4;
+    min-width: 0;
+    font-family: var(--mono);
+  }
+  .sftp-conn .ico { color: var(--orange); }
+  .sftp-conn .ico svg { width: 15px; height: 15px; }
+  .sftp-conn .host { color: #7ed7bb; }
+  .sftp-conn .sep { color: #556078; }
+  .sftp-conn .path { color: #c9d3e5; }
+  .sftp-actions { margin-left: auto; display: flex; gap: 6px; }
+  .mini-btn {
+    appearance: none;
+    border: 1px solid #30384c;
+    background: #1c212e;
+    color: #c7d1e2;
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 11px;
+    font-family: var(--ui);
+    cursor: pointer;
+  }
+  .mini-btn:hover { border-color: #455273; background: #232a3b; color: #fff; }
+  .file-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .file-table th {
+    text-align: left;
+    color: #6f798d;
+    font-weight: 500;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border-soft);
+    background: #141822;
+    position: sticky;
+    top: 0;
+  }
+  .file-table td {
+    padding: 7px 14px;
+    border-bottom: 1px solid rgba(255,255,255,.03);
+    color: #cfd6e4;
+  }
+  .file-table tr:hover td { background: rgba(91,157,255,.055); }
+  .file-name { display: flex; align-items: center; gap: 8px; }
+  .file-name .ico svg { width: 15px; height: 15px; }
+  .file-name.folder .ico { color: #e0ad62; }
+  .file-name.file .ico { color: #8ca2c7; }
+  .file-table .size, .file-table .date { color: #8b94a7; font-family: var(--mono); font-size: 11.5px; }
+  .sftp-status {
+    flex: none;
+    margin-top: auto;
+    border-top: 1px solid var(--border-soft);
+    padding: 7px 14px;
+    font-size: 11px;
+    color: #7e889c;
+    background: #141822;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .sftp-status .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+  /* SSH Panel (L2) */
+  .ssh-panel {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 318px;
+    background: rgba(24, 27, 38, 0.985);
+    border-right: 1px solid #343c52;
+    box-shadow: 14px 0 38px rgba(0,0,0,.42);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(-24px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform .18s ease, opacity .16s ease;
+    z-index: 25;
+  }
+  .ssh-panel.open {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .panel-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 13px 12px 9px 15px;
+    flex: none;
+  }
+  .panel-kicker {
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: #67cdb1;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .panel-title { font-size: 15px; font-weight: 650; color: #f0f3f9; }
+  .panel-head-actions { display: flex; gap: 2px; }
+  .icon-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: #97a2b7;
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .icon-btn svg { width: 15px; height: 15px; }
+  .icon-btn:hover { background: #293146; color: #fff; }
+  .panel-search {
+    margin: 0 12px 9px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid #2e364a;
+    background: #121621;
+    border-radius: 7px;
+    padding: 0 9px;
+    flex: none;
+  }
+  .panel-search .ico { color: #6f7990; }
+  .panel-search .ico svg { width: 14px; height: 14px; }
+  .panel-search input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    outline: none;
+    color: #dce3f0;
+    font-family: var(--ui);
+    font-size: 12px;
+    padding: 7px 0;
+  }
+  .panel-search input::placeholder { color: #626d82; }
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 9px 10px;
+  }
+  .panel-body::-webkit-scrollbar { width: 8px; }
+  .panel-body::-webkit-scrollbar-thumb { background: #2c3447; border-radius: 4px; border: 2px solid transparent; background-clip: content-box; }
+  .group-label {
+    font-size: 10.5px;
+    color: #7b859a;
+    padding: 9px 7px 5px;
+    letter-spacing: .3px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .group-label::after { content: ''; flex: 1; height: 1px; background: #262d3d; }
+  .conn { margin-bottom: 4px; }
+  .conn-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 6px 7px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    position: relative;
+    transition: background .12s;
+  }
+  .conn-head:hover { background: #252c3d; }
+  .conn.expanded > .conn-head { background: #232a3a; }
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #4d576b;
+    flex: none;
+    margin-top: 1px;
+  }
+  .conn.connected .status-dot { background: var(--green); box-shadow: 0 0 0 3px rgba(69,196,106,.13); }
+  .conn-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .conn-name {
+    font-size: 12.5px;
+    color: #e7ebf4;
+    font-weight: 550;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .conn-addr {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: #838da1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .conn-count {
+    font-size: 10px;
+    color: #7bc9b3;
+    background: rgba(69, 160, 139, 0.13);
+    border: 1px solid rgba(107, 201, 174, .18);
+    padding: 1px 6px;
+    border-radius: 10px;
+    white-space: nowrap;
+    flex: none;
+  }
+  .conn-quick {
+    display: none;
+    align-items: center;
+    gap: 2px;
+    flex: none;
+  }
+  .conn-head:hover .conn-quick { display: flex; }
+  .conn-head:hover .conn-count { display: none; }
+  .conn-head:hover .conn-chevron { display: none; }
+  .quick-btn {
+    appearance: none;
+    border: 0;
+    background: #1a2030;
+    color: #a9b6cf;
+    width: 22px; height: 22px;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+  }
+  .quick-btn svg { width: 13px; height: 13px; }
+  .quick-btn:hover { background: var(--accent); color: #06101f; }
+  .conn-chevron { color: #778299; display: inline-flex; transition: transform .14s; flex: none; }
+  .conn-chevron svg { width: 13px; height: 13px; }
+  .conn.expanded .conn-chevron { transform: rotate(90deg); }
+  .conn-children {
+    margin: 2px 0 4px 14px;
+    padding-left: 10px;
+    border-left: 1px solid #2f374a;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .child {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 7px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #b9c2d4;
+    font-size: 11.5px;
+    position: relative;
+  }
+  .child:hover { background: #252c3d; color: #eef2f9; }
+  .child.active { background: rgba(91,157,255,.13); color: #e9f1ff; }
+  .child-ico { display: inline-flex; color: #6bc9ae; flex: none; }
+  .child-ico svg { width: 13px; height: 13px; }
+  .child.sftp .child-ico { color: var(--orange); }
+  .child-label {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .child-meta {
+    font-size: 10px;
+    color: #7e889d;
+    flex: none;
+    font-family: var(--mono);
+  }
+  .child-active-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
+  .child-actions {
+    display: flex;
+    gap: 5px;
+    padding: 4px 3px 2px;
+  }
+  .child-add {
+    appearance: none;
+    border: 1px dashed #343d52;
+    background: transparent;
+    color: #909cb3;
+    font-size: 11px;
+    font-family: var(--ui);
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex: none;
+  }
+  .child-add svg { width: 12px; height: 12px; display: block; }
+  .child-add:hover { border-color: #4a5a7c; color: #d7e3f7; background: rgba(91,157,255,.07); }
+  .panel-empty {
+    padding: 22px 12px;
+    text-align: center;
+    color: #7f899e;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .panel-foot {
+    flex: none;
+    border-top: 1px solid var(--border-soft);
+    padding: 8px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    background: #151923;
+  }
+  .link-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: #9eb7e6;
+    font-family: var(--ui);
+    font-size: 11.5px;
+    cursor: pointer;
+    padding: 2px 0;
+  }
+  .link-btn:hover { color: #cfe1ff; text-decoration: underline; }
+  .foot-hint { color: #626c80; font-size: 10.5px; }
+
+  /* Toast */
+  .toast {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%) translateY(10px);
+    background: #202637;
+    color: #dfe7f5;
+    border: 1px solid #39435c;
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-size: 12px;
+    box-shadow: 0 10px 28px rgba(0,0,0,.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: .18s ease;
+    z-index: 75;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ============ Spec notes ============ */
+  .spec {
+    margin-top: 34px;
+  }
+  .spec h2 {
+    font-size: 16px;
+    font-weight: 650;
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .spec h2::before {
+    content: '';
+    width: 4px;
+    height: 15px;
+    border-radius: 2px;
+    background: var(--accent);
+    display: inline-block;
+  }
+  .spec-grid {
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .card {
+    background: rgba(24, 27, 38, 0.78);
+    border: 1px solid var(--border-soft);
+    border-radius: 11px;
+    padding: 16px 18px;
+  }
+  .card.wide { grid-column: 1 / -1; }
+  .card h3 {
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 650;
+    color: #e9edf6;
+  }
+  .card p, .card li {
+    font-size: 12.5px;
+    line-height: 1.78;
+    color: #a7b0c2;
+    margin: 0 0 6px;
+  }
+  .card ul { margin: 0; padding-left: 18px; }
+  .card li::marker { color: #5e6a82; }
+  .card code {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: rgba(255,255,255,.055);
+    border: 1px solid #2b3244;
+    border-radius: 4px;
+    padding: 1px 5px;
+    color: #bcd3ff;
+  }
+  .hier {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    line-height: 1.9;
+    color: #b5c0d6;
+    background: #11141d;
+    border: 1px solid #262d3d;
+    border-radius: 8px;
+    padding: 11px 13px;
+    margin: 0 0 12px;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .hier .h-l1 { color: #7fb6ff; }
+  .hier .h-l2 { color: #72d2b4; }
+  .hier .h-l3 { color: #e6b06b; }
+  .hier .h-dim { color: #6f788b; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+  .pill {
+    font-size: 10.5px;
+    border: 1px solid #2f374b;
+    background: #171b26;
+    color: #a8b3c8;
+    border-radius: 20px;
+    padding: 3px 9px;
+  }
+  .pill b { color: #dce6f7; font-weight: 600; }
+  table.spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  table.spec-table th, table.spec-table td {
+    text-align: left;
+    padding: 7px 9px;
+    border-bottom: 1px solid #232a39;
+    vertical-align: top;
+    line-height: 1.65;
+  }
+  table.spec-table th { color: #7f8aa0; font-weight: 500; font-size: 11px; }
+  table.spec-table td { color: #b4bece; }
+  table.spec-table td:first-child { color: #dfe6f3; white-space: nowrap; }
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--accent-soft);
+    color: #a9caff;
+    margin-right: 4px;
+  }
+  .tag.green { background: rgba(69,196,106,.13); color: #8fe0a6; }
+  .tag.orange { background: rgba(230,176,107,.13); color: #ecc58e; }
+  .question-list li { color: #b3bdd0; }
+  @media (max-width: 960px) {
+    .spec-grid { grid-template-columns: 1fr; }
+    .app-window { height: 640px; }
+    .tab { min-width: 70px; max-width: 130px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="page-head">
+    <h1>Tabby 左侧菜单栏 &amp; 标签类型 · 界面设计稿</h1>
+    <p>
+      基于当前 <code>master</code> 的 Tabby 界面（顶部标签栏 + 终端内容区）做的交互原型。
+      左侧新增一列小图标菜单 <b>CMD / PowerShell / SSH</b>；点击 SSH 展开二级连接列表，再展开该连接下的
+      <b>会话 / SFTP</b>；顶部保留 <b>“+”</b>，主按钮按“当前类型”新建，下拉菜单可切换类型或打开原有的
+      “配置与连接”选择器。点击界面里的图标、连接、标签页和 “+” 可以体验交互，下方附层级说明和代码对应关系。
+    </p>
+  </div>
+
+  <div class="demo-controls">
+    <span class="label">快速查看状态：</span>
+    <button class="state-btn" data-state="ssh">② SSH 二级菜单 + 展开连接</button>
+    <button class="state-btn" data-state="cmd">① CMD 默认视图</button>
+    <button class="state-btn" data-state="plus">③ 顶部 “+” 类型菜单</button>
+    <button class="state-btn" data-state="sftp">④ SFTP 标签视图</button>
+  </div>
+
+  <div class="app-window" id="appRoot">
+    <!-- Left rail -->
+    <aside class="rail">
+      <div class="rail-top">
+        <div class="rail-logo" title="Tabby">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/></svg>
+        </div>
+        <button class="rail-btn" id="railCmd" data-action="rail-cmd" data-tip="CMD · 新建标签页">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M6.5 9.5l3 2.5-3 2.5"/><path d="M12 15h4.5"/></svg></span>
+        </button>
+        <button class="rail-btn" id="railPs" data-action="rail-powershell" data-tip="Windows PowerShell · 新建标签页">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M5.8 9.5L8.3 12l-2.5 2.5"/><path d="M10 9.5l2.5 2.5-2.5 2.5"/><path d="M14.5 15h3.5"/></svg></span>
+        </button>
+        <button class="rail-btn" id="railSsh" data-action="rail-ssh" data-tip="SSH 连接列表">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.2"/><path d="M11 12l8.5-8.5"/><path d="M16.5 6.5l2.5 2.5"/><path d="M14.2 8.8l2.2 2.2"/></svg></span>
+          <span class="rail-badge" id="sshBadge">1</span>
+        </button>
+        <div class="rail-sep"></div>
+      </div>
+      <div class="rail-spacer"></div>
+      <div class="rail-bottom">
+        <button class="rail-btn" data-action="manage-connections" data-tip="配置与连接…">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/></svg></span>
+        </button>
+        <button class="rail-btn" data-action="open-settings" data-tip="设置">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h8M16 7h4M4 17h4M12 17h8"/><circle cx="14" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Workspace -->
+    <div class="workspace">
+      <div class="tabbar">
+        <div class="tabs" id="tabs"></div>
+        <div class="tabbar-spacer"></div>
+        <div class="plus-wrap" id="plusWrap">
+          <div class="plus-split">
+            <button class="plus-main" id="plusMain" data-action="plus-main" title="按当前类型新建标签页">
+              <span class="plus-ico ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+              <span id="plusLabel">CMD</span>
+            </button>
+            <button class="plus-caret" id="plusCaret" data-action="plus-toggle" title="选择新建类型">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="plus-menu" id="plusMenu"></div>
+        </div>
+        <div class="window-controls" aria-hidden="true">
+          <span class="wc">—</span><span class="wc">▢</span><span class="wc wc-close">✕</span>
+        </div>
+      </div>
+
+      <div class="content-area" id="contentArea">
+        <div class="terminal-area" id="terminalHost"></div>
+        <div class="ssh-panel" id="sshPanel"></div>
+        <div class="toast" id="toast"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= Spec notes ================= -->
+  <div class="spec">
+    <h2>设计说明</h2>
+    <div class="spec-grid">
+      <div class="card">
+        <h3>1. 层级模型：左栏是「类型入口」，不是标签页</h3>
+        <div class="hier"><span class="h-l1">L1 左栏（类型 / 入口）</span>
+├─ CMD            <span class="h-dim">→ 点击：新建本地 CMD 标签页</span>
+├─ PowerShell     <span class="h-dim">→ 点击：新建本地 PowerShell 标签页</span>
+└─ SSH            <span class="h-dim">→ 点击：展开 L2 二级面板</span>
+   <span class="h-l2">L2 已保存的 SSH 连接列表</span>（即现有 SSH profiles，保留分组）
+   ├─ prod-web-01  <span class="h-l2">● 已连接</span>
+   │   <span class="h-l3">L3 该连接下的活跃项</span>
+   │   ├─ 会话 1 · deploy@prod-web-01   <span class="h-dim">⇄ 对应一个终端标签页</span>
+   │   ├─ 会话 2 · logs — tail -f      <span class="h-dim">⇄ 同一连接复用的第二个标签页</span>
+   │   └─ SFTP · /var/www              <span class="h-dim">⇄ 同连接的传输通道 / 标签</span>
+   ├─ db-master    <span class="h-dim">○ 未连接（点击连接并新建会话）</span>
+   └─ staging-bastion <span class="h-dim">○ 未连接</span></div>
+        <p>
+          顶部标签栏保持 Tabby 现有的扁平模型（<code>app.tabs</code> + <code>SplitTabComponent</code> 分屏不变）。
+          左栏负责<b>启动</b>和<b>按连接分组导航</b>：点 L3 里的会话只是切换到对应的顶部标签页。
+        </p>
+        <div class="pill-row">
+          <span class="pill"><b>连接 Connection</b> = 一个 SSH profile + 可复用的底层 SSH 会话</span>
+          <span class="pill"><b>会话 Session</b> = 一个终端标签页（可以多个）</span>
+          <span class="pill"><b>SFTP</b> = 同一连接上的文件通道</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>2. 顶部 “+” 的类型语义</h3>
+        <ul>
+          <li><b>主按钮</b>显示当前类型（如 <code>+ CMD ▾</code>），单击 = <b>按当前类型新建</b>。
+            CMD / PowerShell 直接新建对应本地标签页。</li>
+          <li><b>当前类型</b>跟随：点击左栏类型、切换顶部标签页、或在 “+” 菜单选择类型时更新。</li>
+          <li>类型为 <b>SSH / SFTP</b> 时，主按钮单击会展开 SSH 二级连接列表让你选连接，不会凭空新建空标签。</li>
+          <li><b>▾ 下拉菜单</b>按「本地终端 / 远程 SSH / SFTP」分组，可直接选择已有连接作为子菜单。</li>
+          <li><b>保留原功能</b>：菜单底部的「全部配置与连接…」仍然打开原来的配置选择器
+            （现有 <code>core:profile-selector</code>），原来的使用习惯不丢。</li>
+        </ul>
+        <div class="pill-row">
+          <span class="pill"><b>+ CMD</b> → 新 CMD 标签</span>
+          <span class="pill"><b>+ PowerShell</b> → 新 PS 标签</span>
+          <span class="pill"><b>+ SSH</b> → 选连接 / 新会话</span>
+          <span class="pill"><b>+ SFTP</b> → 选连接 / 开传输</span>
+        </div>
+      </div>
+
+      <div class="card wide">
+        <h3>3. 交互规则与状态</h3>
+        <table class="spec-table">
+          <thead>
+            <tr><th>操作</th><th>行为</th><th>与现有 Tabby 的关系</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="tag">左栏 CMD / PowerShell</span></td>
+              <td>点击新建对应类型的本地终端标签页，并把顶部 “+” 的当前类型切到该类型。</td>
+              <td>等价于 <code>ProfilesService.launchProfile()</code> / <code>openNewTabForProfile()</code> 启动内置 local shell profile。</td>
+            </tr>
+            <tr>
+              <td><span class="tag green">左栏 SSH</span></td>
+              <td>点击展开/收起二级连接列表；左栏 SSH 高亮。列表按 profile group 分组，支持筛选。</td>
+              <td>数据来自 <code>ProfilesService.getProfiles()</code> 中 <code>type === 'ssh'</code> 的配置（SSH 模板/内置导入的 ~/.ssh/config 也会出现）。</td>
+            </tr>
+            <tr>
+              <td><span class="tag green">L2 连接行</span></td>
+              <td>已连接：点击展开/收起 L3 会话与 SFTP；未连接：点击连接并新建第一个会话。悬停显示快捷按钮「+ 新建会话」「打开 SFTP」。</td>
+              <td>连接态可用现有 SSH tab / session 实例统计；新建会话 = 以同一 profile 调用 <code>openNewTabForProfile()</code>。</td>
+            </tr>
+            <tr>
+              <td><span class="tag orange">L3 会话</span></td>
+              <td>点击切换到对应顶部标签页；同一连接可挂多个会话（prod-web-01 / prod-web-01 #2）。关闭标签只关闭该会话，连接在其他会话还在时保持。</td>
+              <td>对应 <code>app.tabs</code> 里 <code>profileId</code> 相同的 SSH 标签；复用由 SSH profile 的 <code>reuseSession</code> 控制（当前默认 <code>true</code>，<code>tabby-ssh/src/profiles.ts:38</code>）。</td>
+            </tr>
+            <tr>
+              <td><span class="tag orange">L3 SFTP</span></td>
+              <td>点击打开/聚焦 SFTP 视图（mock 中为关联标签页）；在连接行或会话上随时可再开。</td>
+              <td>现有实现是 SSH tab 内的侧面板：<code>SSHCommandProvider ssh:open-sftp-panel</code> → <code>SSHTabComponent.openSFTP()</code> → <code>session.openSFTP()</code>。</td>
+            </tr>
+            <tr>
+              <td><span class="tag">顶部 “+ 类型”</span></td>
+              <td>主按钮按当前类型新建；▾ 下拉选类型或选择具体 SSH 连接新建会话；底部保留全部配置选择器。</td>
+              <td>现有 “+” 是命令 <code>core:profile-selector</code>（<code>tabby-core/src/commands.ts:63</code>）；新设计把它作为菜单最后一项保留。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card wide">
+        <h3>4. 与当前代码的对应位置（实现参考）</h3>
+        <table class="spec-table">
+          <thead><tr><th>区域</th><th>现有代码</th><th>改造方向</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>主布局 / 顶部栏</td>
+              <td><code>tabby-core/src/components/appRoot.component.pug</code>、<code>appRoot.component.ts</code>（<code>tabs</code> / <code>tabBar</code> / <code>leftToolbarButtons</code>）</td>
+              <td>在 <code>.window</code> 左侧增加 <code>app-rail</code> 组件；tab-bar 里在 tabs 后新增类型 “+” 按钮组件。</td>
+            </tr>
+            <tr>
+              <td>标签与激活</td>
+              <td><code>tabby-core/src/services/app.service.ts</code>：<code>app.tabs</code>、<code>activeTab</code>、<code>selectTab()</code>、<code>openNewTab()</code>（205 行）</td>
+              <td>顶部标签模型保持不动；左栏高亮可由 <code>activeTab</code> 类型推导，L3 会话直接调用 <code>selectTab()</code>。</td>
+            </tr>
+            <tr>
+              <td>配置与连接数据</td>
+              <td><code>tabby-core/src/services/profiles.service.ts</code>：<code>getProfiles()</code>、<code>openNewTabForProfile()</code>（187 行）、<code>launchProfile()</code>（212 行）、<code>showProfileSelector()</code>（302 行）</td>
+              <td>SSH 面板直接从 <code>getProfiles()</code> 过滤 <code>type === 'ssh'</code>，按 <code>group</code> 分组；新建连接打开现有 profile 编辑弹窗。</td>
+            </tr>
+            <tr>
+              <td>SSH 连接 / 复用</td>
+              <td><code>tabby-ssh/src/profiles.ts</code>：<code>SSHProfilesService</code>（id = <code>ssh</code>）、<code>reuseSession: true</code>（38 行）</td>
+              <td>用 profile id 关联会话标签与 SFTP 视图；<code>reuseSession=false</code> 时仍归在同一 profile 下展示，必要时加物理连接标识。</td>
+            </tr>
+            <tr>
+              <td>SFTP</td>
+              <td><code>tabby-ssh/src/commands.ts:27</code>（<code>ssh:open-sftp-panel</code>）、<code>sshTab.component.ts:232 openSFTP()</code>、<code>session/ssh.ts:373 openSFTP()</code>、<code>sftpPanel.component.*</code></td>
+              <td>二选一：把现有 SFTP panel 提升为关联标签/可停靠面板，或保留 SSH tab 内面板、L3 仅作为快捷入口。</td>
+            </tr>
+            <tr>
+              <td>CMD / PowerShell</td>
+              <td><code>tabby-local/src/profiles.ts</code>（内置 local profiles）、<code>tabby-electron/src/shells/windowsStock.ts</code>（<code>CMD (clink)</code>、<code>PowerShell</code> 等）、<code>tabby-local/src/api.ts:3</code> <code>ShellType = 'unix' | 'powershell' | 'cmd'</code></td>
+              <td>左栏 CMD / PowerShell 直接定位到内置 local shell profile（按 shellType 匹配），点击时走同一套 profile 启动逻辑。</td>
+            </tr>
+            <tr>
+              <td>分屏 / 侧栏设置</td>
+              <td><code>tabby-core/src/components/splitTab.component.ts</code>、<code>profileTree.component.*</code>（<code>config.store.showProfileTree</code>）</td>
+              <td>分屏不受影响；现有可选 profile-tree 建议与左栏二选一或作为独立开关，避免左边出现两列树。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card wide">
+        <h3>5. 需要你确认的几个点</h3>
+        <ul class="question-list">
+          <li><b>SFTP 的归属</b>：mock 里做成了与连接关联的独立 SFTP 标签（同一连接可同时有多个终端会话 + SFTP）；现有 Tabby 是 SSH tab 右侧/底部的 SFTP 面板。你更想要 A. 独立标签（当前设计稿）、B. 停在 SSH 会话里的侧边面板、还是 C. 两者都可？</li>
+          <li><b>CMD / PowerShell 左栏点击</b>：当前设计是每次点击都新建一个标签；是否希望改成已有同类标签时聚焦已有标签？</li>
+          <li><b>顶部 “+” 主按钮</b>：当前设计会跟随当前激活标签 / 最近选择类型；是否需要 “锁定类型” 或始终默认 CMD？</li>
+          <li><b>SSH 连接与物理连接</b>：如果某个 profile 关闭了 <code>reuseSession</code>（每个会话独立连接），在 L2 仍归为一个配置条目展示会话列表即可，还是需要显示多条连接实例？</li>
+          <li><b>是否保留配置里的 “显示配置树” (profile-tree)</b>：建议新左栏作为新的导航方式，与旧 profile-tree 互斥或替换。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict'
+
+  var ICONS = {
+    cmd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M6.5 9.5l3 2.5-3 2.5"/><path d="M12 15h4.5"/></svg>',
+    powershell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M5.8 9.5L8.3 12l-2.5 2.5"/><path d="M10 9.5l2.5 2.5-2.5 2.5"/><path d="M14.5 15h3.5"/></svg>',
+    ssh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.2"/><path d="M11 12l8.5-8.5"/><path d="M16.5 6.5l2.5 2.5"/><path d="M14.2 8.8l2.2 2.2"/></svg>',
+    sftp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 014.5 6h4l2 2h9A1.5 1.5 0 0121 9.5v7A1.5 1.5 0 0119.5 18h-15A1.5 1.5 0 013 16.5v-9z"/><path d="M10 11.5l-1.8 1.8L10 15.1"/><path d="M14 11.5l1.8 1.8L14 15.1"/></svg>',
+    layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    chevronRight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+    chevronDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+    term: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9.5l3 2.5-3 2.5"/><path d="M12.5 15H17"/></svg>',
+    folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 014.5 6h4l2 2h9A1.5 1.5 0 0121 9.5v7A1.5 1.5 0 0119.5 18h-15A1.5 1.5 0 013 16.5v-9z"/></svg>',
+    file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/></svg>',
+    sshSmall: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="3.8"/><path d="M11 12l8.5-8.5"/><path d="M16.8 6.2l2.6 2.6"/></svg>',
+    terminalSmall: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l5 5-5 5"/><path d="M12.5 17H19"/></svg>'
+  }
+
+  function esc (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
+    })
+  }
+
+  var PLUS_LABEL = { cmd: 'CMD', powershell: 'PowerShell', ssh: 'SSH', sftp: 'SFTP' }
+
+  var state = {
+    tabs: [
+      { id: 'cmd-1', type: 'cmd', title: 'cmd', subtitle: 'C:\\dev\\my\\tabby', profileId: null },
+      { id: 'ssh-1', type: 'ssh', title: 'prod-web-01', subtitle: 'deploy@prod-web-01', profileId: 'prod' },
+      { id: 'ssh-2', type: 'ssh', title: 'logs', subtitle: 'prod-web-01 · 会话 2', profileId: 'prod' },
+      { id: 'sftp-1', type: 'sftp', title: 'SFTP · prod-web-01', subtitle: '/var/www', profileId: 'prod' },
+      { id: 'ps-1', type: 'powershell', title: 'Windows PowerShell', subtitle: 'C:\\dev\\my\\tabby', profileId: null }
+    ],
+    activeTabId: 'ssh-1',
+    plusType: 'ssh',
+    sshPanelOpen: true,
+    plusMenuOpen: false,
+    expanded: { prod: true },
+    profileQuery: '',
+    seq: 10,
+    profiles: [
+      { id: 'prod', name: 'prod-web-01', user: 'deploy', host: '10.0.1.21', port: 22, group: '生产环境', connected: true },
+      { id: 'db', name: 'db-master', user: 'root', host: '10.0.1.30', port: 2222, group: '生产环境', connected: false },
+      { id: 'stage', name: 'staging-bastion', user: 'ubuntu', host: 'staging.example.com', port: 22, group: '测试环境', connected: false }
+    ]
+  }
+
+  var root = document.getElementById('appRoot')
+  var tabsEl = document.getElementById('tabs')
+  var terminalHost = document.getElementById('terminalHost')
+  var sshPanel = document.getElementById('sshPanel')
+  var plusMenu = document.getElementById('plusMenu')
+  var plusLabel = document.getElementById('plusLabel')
+  var contentArea = document.getElementById('contentArea')
+  var toastEl = document.getElementById('toast')
+  var toastTimer = null
+
+  function getTab (id) { return state.tabs.find(function (t) { return t.id === id }) || null }
+  function activeTab () { return getTab(state.activeTabId) || state.tabs[0] || null }
+  function getProfile (id) { return state.profiles.find(function (p) { return p.id === id }) || null }
+  function sessionsFor (profileId) {
+    return state.tabs.filter(function (t) { return t.profileId === profileId && t.type === 'ssh' })
+  }
+  function sftpsFor (profileId) {
+    return state.tabs.filter(function (t) { return t.profileId === profileId && t.type === 'sftp' })
+  }
+  function activeCountFor (profileId) {
+    return sessionsFor(profileId).length + sftpsFor(profileId).length
+  }
+
+  function toast (msg) {
+    toastEl.textContent = msg
+    toastEl.classList.add('show')
+    clearTimeout(toastTimer)
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show') }, 2400)
+  }
+
+  function setActiveTab (id, opts) {
+    var tab = getTab(id)
+    if (!tab) return
+    state.activeTabId = tab.id
+    if (!opts || opts.syncPlus !== false) {
+      state.plusType = tab.type
+    }
+  }
+
+  function createLocalTab (type) {
+    var id = type + '-' + (++state.seq)
+    var title = type === 'cmd' ? 'cmd' : 'Windows PowerShell'
+    state.tabs.push({ id: id, type: type, title: title, subtitle: 'C:\\dev\\my\\tabby', profileId: null })
+    state.activeTabId = id
+    state.plusType = type
+    state.sshPanelOpen = false
+    state.plusMenuOpen = false
+    render()
+    toast(type === 'cmd' ? '已新建 CMD 标签页' : '已新建 Windows PowerShell 标签页')
+  }
+
+  function newSshSession (profileId) {
+    var p = getProfile(profileId)
+    if (!p) return
+    p.connected = true
+    var count = sessionsFor(profileId).length
+    var id = 'ssh-' + (++state.seq)
+    var title = count === 0 ? p.name : p.name + ' #' + (count + 1)
+    state.tabs.push({
+      id: id,
+      type: 'ssh',
+      title: title,
+      subtitle: p.user + '@' + p.name + ' · 会话 ' + (count + 1),
+      profileId: profileId
+    })
+    state.activeTabId = id
+    state.plusType = 'ssh'
+    state.expanded[profileId] = true
+    state.plusMenuOpen = false
+    render()
+    toast('已在 ' + p.name + ' 上新建会话')
+  }
+
+  function openSftp (profileId) {
+    var p = getProfile(profileId)
+    if (!p) return
+    p.connected = true
+    var existing = sftpsFor(profileId)[0]
+    if (!existing) {
+      existing = {
+        id: 'sftp-' + (++state.seq),
+        type: 'sftp',
+        title: 'SFTP · ' + p.name,
+        subtitle: '/var/www',
+        profileId: profileId
+      }
+      state.tabs.push(existing)
+    }
+    state.activeTabId = existing.id
+    state.plusType = 'sftp'
+    state.expanded[profileId] = true
+    state.plusMenuOpen = false
+    render()
+    toast('已打开 SFTP · ' + p.name)
+  }
+
+  function closeTab (id) {
+    var idx = state.tabs.findIndex(function (t) { return t.id === id })
+    if (idx < 0) return
+    var tab = state.tabs[idx]
+    state.tabs.splice(idx, 1)
+    if (tab.profileId) {
+      var remaining = state.tabs.some(function (t) { return t.profileId === tab.profileId })
+      if (!remaining) {
+        var p = getProfile(tab.profileId)
+        if (p) p.connected = false
+        delete state.expanded[tab.profileId]
+      }
+    }
+    if (state.activeTabId === id) {
+      var next = state.tabs[Math.max(0, idx - 1)] || state.tabs[0]
+      if (next) setActiveTab(next.id)
+      else state.activeTabId = null
+    }
+    render()
+  }
+
+  function toggleProfile (profileId) {
+    var p = getProfile(profileId)
+    if (!p) return
+    if (!p.connected) {
+      newSshSession(profileId)
+      return
+    }
+    if (state.expanded[profileId]) delete state.expanded[profileId]
+    else state.expanded[profileId] = true
+    render()
+  }
+
+  function groupsForProfiles (profiles) {
+    var groups = []
+    profiles.forEach(function (p) {
+      var g = groups.find(function (x) { return x.name === p.group })
+      if (!g) { g = { name: p.group, items: [] }; groups.push(g) }
+      g.items.push(p)
+    })
+    return groups
+  }
+
+  /* ---------- Renderers ---------- */
+  function renderRail () {
+    var tab = activeTab()
+    var cmdActive = false
+    var psActive = false
+    var sshActive = state.sshPanelOpen
+    if (!sshActive && tab) {
+      if (tab.type === 'cmd') cmdActive = true
+      if (tab.type === 'powershell') psActive = true
+      if (tab.type === 'ssh' || tab.type === 'sftp') sshActive = true
+    }
+    document.getElementById('railCmd').classList.toggle('active', cmdActive)
+    document.getElementById('railPs').classList.toggle('active', psActive)
+    document.getElementById('railSsh').classList.toggle('active', sshActive)
+    document.getElementById('sshBadge').textContent = String(state.profiles.filter(function (p) { return p.connected }).length)
+  }
+
+  function renderTabs () {
+    tabsEl.innerHTML = state.tabs.map(function (t) {
+      var iconName = t.type === 'powershell' ? 'powershell' : t.type === 'sftp' ? 'sftp' : t.type === 'ssh' ? 'sshSmall' : 'cmd'
+      return '<div class="tab' + (t.id === state.activeTabId ? ' active' : '') + '" data-action="select-tab" data-id="' + t.id + '" data-type="' + t.type + '" title="' + esc(t.subtitle || t.title) + '">' +
+        '<span class="tab-ico ico">' + ICONS[iconName] + '</span>' +
+        '<span class="tab-title">' + esc(t.title) + '</span>' +
+        '<button class="tab-close" data-action="close-tab" data-id="' + t.id + '" title="关闭">' + ICONS.close + '</button>' +
+      '</div>'
+    }).join('')
+  }
+
+  function renderPlus () {
+    plusLabel.textContent = PLUS_LABEL[state.plusType] || 'CMD'
+    plusMenu.classList.toggle('open', state.plusMenuOpen)
+    var profilesSubmenu = state.profiles.map(function (p) {
+      return '<button class="menu-item sub-item" data-action="menu-ssh-profile" data-profile="' + p.id + '">' +
+        '<span class="dot' + (p.connected ? ' on' : '') + '"></span>' +
+        '<div class="mi-text"><span>' + esc(p.name) + '</span><small>' + esc(p.user + '@' + p.host + (p.port !== 22 ? ':' + p.port : '')) + '</small></div>' +
+      '</button>'
+    }).join('') +
+      '<div class="menu-sep"></div>' +
+      '<button class="menu-item" data-action="ssh-new-connection"><span class="mi-ico ico">' + ICONS.plus + '</span><div class="mi-text"><span>新建 SSH 连接…</span></div></button>'
+
+    var sftpSubmenu = state.profiles.map(function (p) {
+      return '<button class="menu-item sub-item" data-action="menu-sftp-profile" data-profile="' + p.id + '">' +
+        '<span class="dot' + (p.connected ? ' on' : '') + '"></span>' +
+        '<div class="mi-text"><span>' + esc(p.name) + '</span><small>' + esc(p.user + '@' + p.host) + '</small></div>' +
+      '</button>'
+    }).join('')
+
+    plusMenu.innerHTML =
+      '<div class="menu-label">本地终端</div>' +
+      '<button class="menu-item' + (state.plusType === 'cmd' ? ' selected' : '') + '" data-action="menu-new-type" data-type="cmd">' +
+        '<span class="mi-ico ico">' + ICONS.cmd + '</span>' +
+        '<div class="mi-text"><span>CMD</span><small>CMD (clink) · 本地标签页</small></div>' +
+        (state.plusType === 'cmd' ? '<span class="mi-check"></span>' : '') +
+      '</button>' +
+      '<button class="menu-item' + (state.plusType === 'powershell' ? ' selected' : '') + '" data-action="menu-new-type" data-type="powershell">' +
+        '<span class="mi-ico ico">' + ICONS.powershell + '</span>' +
+        '<div class="mi-text"><span>Windows PowerShell</span><small>本地标签页</small></div>' +
+        (state.plusType === 'powershell' ? '<span class="mi-check"></span>' : '') +
+      '</button>' +
+      '<div class="menu-sep"></div>' +
+      '<div class="menu-label">远程 / 文件传输</div>' +
+      '<div class="menu-item has-submenu">' +
+        '<span class="mi-ico ico">' + ICONS.ssh + '</span>' +
+        '<div class="mi-text"><span>SSH 会话</span><small>在已有连接上新建终端会话</small></div>' +
+        '<span class="mi-subarrow">›</span>' +
+        '<div class="submenu">' + profilesSubmenu + '</div>' +
+      '</div>' +
+      '<div class="menu-item has-submenu">' +
+        '<span class="mi-ico ico">' + ICONS.sftp + '</span>' +
+        '<div class="mi-text"><span>打开 SFTP</span><small>在已有连接上打开文件传输</small></div>' +
+        '<span class="mi-subarrow">›</span>' +
+        '<div class="submenu">' + sftpSubmenu + '</div>' +
+      '</div>' +
+      '<div class="menu-sep"></div>' +
+      '<button class="menu-item" data-action="menu-open-profiles">' +
+        '<span class="mi-ico ico">' + ICONS.layers + '</span>' +
+        '<div class="mi-text"><span>全部配置与连接…</span><small>保留原有 “+” 选择器</small></div>' +
+      '</button>'
+  }
+
+  function renderPanel () {
+    sshPanel.classList.toggle('open', state.sshPanelOpen)
+    if (!state.sshPanelOpen) return
+    var q = state.profileQuery.trim().toLowerCase()
+    var filtered = state.profiles.filter(function (p) {
+      if (!q) return true
+      return (p.name + ' ' + p.user + ' ' + p.host + ' ' + p.group).toLowerCase().indexOf(q) >= 0
+    })
+    var groups = groupsForProfiles(filtered)
+
+    var body = groups.map(function (g) {
+      return '<div class="group-label">' + esc(g.name) + '</div>' + g.items.map(function (p) {
+        var sessions = sessionsFor(p.id)
+        var sftps = sftpsFor(p.id)
+        var count = sessions.length + sftps.length
+        var expanded = !!state.expanded[p.id] && p.connected
+        var children = ''
+        if (expanded) {
+          children = '<div class="conn-children">' +
+            sessions.map(function (t) {
+              var isActive = state.activeTabId === t.id
+              return '<div class="child session' + (isActive ? ' active' : '') + '" data-action="select-tab" data-id="' + t.id + '">' +
+                '<span class="child-ico ico">' + ICONS.terminalSmall + '</span>' +
+                '<span class="child-label">' + esc(t.title) + '</span>' +
+                (isActive ? '<span class="child-active-dot"></span>' : '<span class="child-meta">会话</span>') +
+              '</div>'
+            }).join('') +
+            sftps.map(function (t) {
+              var isActive = state.activeTabId === t.id
+              return '<div class="child sftp' + (isActive ? ' active' : '') + '" data-action="select-tab" data-id="' + t.id + '">' +
+                '<span class="child-ico ico">' + ICONS.folder + '</span>' +
+                '<span class="child-label">SFTP · ' + esc(t.subtitle || '/') + '</span>' +
+                (isActive ? '<span class="child-active-dot"></span>' : '<span class="child-meta">SFTP</span>') +
+              '</div>'
+            }).join('') +
+            '<div class="child-actions">' +
+              '<button class="child-add" data-action="ssh-new-session" data-profile="' + p.id + '">' + ICONS.plus + ' 新建会话</button>' +
+              '<button class="child-add" data-action="ssh-open-sftp" data-profile="' + p.id + '">' + ICONS.sftp + ' 打开 SFTP</button>' +
+            '</div>' +
+          '</div>'
+        }
+        return '<div class="conn' + (p.connected ? ' connected' : '') + (expanded ? ' expanded' : '') + '">' +
+          '<div class="conn-head" data-action="ssh-toggle-profile" data-profile="' + p.id + '">' +
+            '<span class="status-dot"></span>' +
+            '<div class="conn-text"><span class="conn-name">' + esc(p.name) + '</span><span class="conn-addr">' + esc(p.user + '@' + p.host + ':' + p.port) + '</span></div>' +
+            (count ? '<span class="conn-count">' + count + ' 项</span>' : '') +
+            '<div class="conn-quick">' +
+              '<button class="quick-btn" data-action="ssh-new-session" data-profile="' + p.id + '" title="新建会话">' + ICONS.plus + '</button>' +
+              '<button class="quick-btn" data-action="ssh-open-sftp" data-profile="' + p.id + '" title="打开 SFTP">' + ICONS.folder + '</button>' +
+            '</div>' +
+            '<span class="conn-chevron ico">' + ICONS.chevronRight + '</span>' +
+          '</div>' + children +
+        '</div>'
+      }).join('')
+    }).join('')
+
+    if (!groups.length) {
+      body = '<div class="panel-empty">没有匹配的 SSH 连接<br>试试清空筛选，或新建 SSH 连接。</div>'
+    }
+
+    sshPanel.innerHTML =
+      '<div class="panel-head">' +
+        '<div><div class="panel-kicker">SSH</div><div class="panel-title">连接</div></div>' +
+        '<div class="panel-head-actions">' +
+          '<button class="icon-btn" data-action="ssh-new-connection" title="新建 SSH 连接">' + ICONS.plus + '</button>' +
+          '<button class="icon-btn" data-action="ssh-close-panel" title="收起">' + ICONS.close + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="panel-search"><span class="ico">' + ICONS.search + '</span>' +
+        '<input id="sshFilter" type="text" placeholder="筛选连接…" value="' + esc(state.profileQuery) + '">' +
+      '</div>' +
+      '<div class="panel-body">' + body + '</div>' +
+      '<div class="panel-foot">' +
+        '<button class="link-btn" data-action="manage-connections">管理连接…</button>' +
+        '<span class="foot-hint">来自 配置与连接（SSH profiles）</span>' +
+      '</div>'
+
+    var filterEl = document.getElementById('sshFilter')
+    if (filterEl) {
+      filterEl.addEventListener('input', function () {
+        state.profileQuery = filterEl.value
+        renderPanel()
+        var nf = document.getElementById('sshFilter')
+        if (nf) {
+          nf.focus()
+          var v = nf.value
+          nf.setSelectionRange(v.length, v.length)
+        }
+      })
+    }
+  }
+
+  function cmdTerminal () {
+    return '<div class="terminal"><span class="term-banner"><span class="b-dot"></span>CMD (clink) · 本地终端</span>\n' +
+      '<span class="t-dim">Microsoft Windows [Version 10.0.26300.2200]</span>\n' +
+      '<span class="t-dim">(c) Microsoft Corporation. All rights reserved.</span>\n\n' +
+      '<span class="t-green">C:\\dev\\my\\tabby&gt;</span> git status\n' +
+      '<span class="t-cyan">On branch master</span>\n' +
+      "Your branch is up to date with 'origin/master'.\n\n" +
+      'nothing to commit, working tree clean\n' +
+      '<span class="t-green">C:\\dev\\my\\tabby&gt;</span> <span class="cursor"></span></div>'
+  }
+
+  function psTerminal () {
+    return '<div class="terminal"><span class="term-banner"><span class="b-dot"></span>Windows PowerShell · 本地终端</span>\n' +
+      '<span class="t-dim">Windows PowerShell</span>\n' +
+      '<span class="t-dim">Copyright (C) Microsoft Corporation. All rights reserved.</span>\n\n' +
+      '<span class="t-blue">PS C:\\dev\\my\\tabby&gt;</span> Get-ChildItem -Name\n' +
+      'CODE_OF_CONDUCT.md\nDEV-NOTES.md\nFORK-OWNERSHIP.md\nLICENSE\nREADME.md\npackage.json\ntabby-core\n<span class="t-blue">PS C:\\dev\\my\\tabby&gt;</span> <span class="cursor"></span></div>'
+  }
+
+  function sshProdTerminal () {
+    return '<div class="terminal"><span class="term-banner"><span class="b-dot"></span>SSH · prod-web-01 · deploy@10.0.1.21 · 复用连接</span>\n' +
+      '<span class="t-dim">Last login: Wed Dec 17 10:12:04 2026 from 10.0.0.5</span>\n' +
+      '<span class="t-green">deploy@prod-web-01</span>:<span class="t-blue">~</span>$ kubectl get pods -n web\n' +
+      'NAME                     READY   STATUS    RESTARTS   AGE\n' +
+      'web-6f8c9d7b5d-4kq2x     1/1     Running   0          3d\n' +
+      'api-7d9b6f5c4f-lm8nz     1/1     Running   0          2d\n' +
+      'worker-5c6d7e8f9-qq2ws   1/1     Running   0          14h\n' +
+      '<span class="t-green">deploy@prod-web-01</span>:<span class="t-blue">~</span>$ df -h /var/www\n' +
+      'Filesystem      Size  Used Avail Use% Mounted on\n' +
+      'dev/vda1        80G   52G   28G  66% /\n' +
+      '<span class="t-green">deploy@prod-web-01</span>:<span class="t-blue">~</span>$ <span class="cursor"></span></div>'
+  }
+
+  function sshLogsTerminal () {
+    return '<div class="terminal"><span class="term-banner"><span class="b-dot"></span>SSH · prod-web-01 · 会话 2（同一连接）</span>\n' +
+      '<span class="t-dim">Last login: Wed Dec 17 10:13:37 2026 from 10.0.0.5</span>\n' +
+      'deploy@prod-web-01:~$ tail -f /var/log/nginx/access.log\n' +
+      '10.0.0.12 - - [17/Dec/2026:10:18:02 +0800] "GET /api/health HTTP/1.1" 200 17 "-" "kube-probe/1.30"\n' +
+      '<span class="t-dim">10.0.0.44 - - [17/Dec/2026:10:18:04 +0800] "GET /assets/app.js HTTP/1.1" 200 482113</span>\n' +
+      '10.0.0.12 - - [17/Dec/2026:10:18:07 +0800] "GET /api/health HTTP/1.1" 200 17 "-" "kube-probe/1.30"\n' +
+      '<span class="t-yellow">10.0.0.91 - - [17/Dec/2026:10:18:09 +0800] "POST /api/order HTTP/1.1" 201 231</span>\n' +
+      '<span class="cursor"></span></div>'
+  }
+
+  function sshGenericTerminal (tab) {
+    var p = tab.profileId ? getProfile(tab.profileId) : null
+    var addr = p ? p.user + '@' + p.host : 'ssh'
+    return '<div class="terminal"><span class="term-banner"><span class="b-dot"></span>SSH · ' + esc(p ? p.name : tab.title) + ' · ' + esc(addr) + '</span>\n' +
+      '<span class="t-dim">Last login: Wed Dec 17 10:20:11 2026</span>\n' +
+      '<span class="t-green">' + esc(addr.split('@')[0]) + '@' + esc(p ? p.name : 'host') + '</span>:<span class="t-blue">~</span>$ <span class="cursor"></span></div>'
+  }
+
+  function renderSftp (tab) {
+    var p = getProfile(tab.profileId)
+    var host = p ? p.name : 'ssh'
+    var rows = [
+      { name: '..', folder: true, size: '', date: '' },
+      { name: 'api', folder: true, size: '', date: '2026-12-15 09:21' },
+      { name: 'web', folder: true, size: '', date: '2026-12-16 18:04' },
+      { name: 'releases', folder: true, size: '', date: '2026-12-17 08:30' },
+      { name: 'nginx.conf', folder: false, size: '2.1 KB', date: '2026-12-10 14:02' },
+      { name: 'deploy.sh', folder: false, size: '892 B', date: '2026-12-16 18:05' },
+      { name: 'docker-compose.yml', folder: false, size: '1.4 KB', date: '2026-12-16 18:05' },
+      { name: 'README.md', folder: false, size: '1.8 KB', date: '2026-11-28 11:40' }
+    ]
+    return '<div class="sftp-view">' +
+      '<div class="sftp-bar">' +
+        '<div class="sftp-conn"><span class="ico">' + ICONS.sftp + '</span><span class="host">' + esc(host) + '</span><span class="sep">:</span><span class="path">/var/www</span></div>' +
+        '<div class="sftp-actions">' +
+          '<button class="mini-btn" data-action="sftp-noop">↑ 上传</button>' +
+          '<button class="mini-btn" data-action="sftp-noop">↓ 下载</button>' +
+          '<button class="mini-btn" data-action="sftp-noop">刷新</button>' +
+        '</div>' +
+      '</div>' +
+      '<table class="file-table">' +
+        '<thead><tr><th>名称</th><th>大小</th><th>修改时间</th></tr></thead>' +
+        '<tbody>' + rows.map(function (r) {
+          return '<tr><td><div class="file-name ' + (r.folder ? 'folder' : 'file') + '"><span class="ico">' + (r.folder ? ICONS.folder : ICONS.file) + '</span><span>' + esc(r.name) + (r.folder && r.name !== '..' ? '/' : '') + '</span></div></td>' +
+            '<td class="size">' + esc(r.size) + '</td><td class="date">' + esc(r.date) + '</td></tr>'
+        }).join('') + '</tbody>' +
+      '</table>' +
+      '<div class="sftp-status"><span class="dot"></span>SFTP 通道 · 与 ' + esc(host) + ' 的终端会话共享同一 SSH 连接</div>' +
+    '</div>'
+  }
+
+  function renderTerminal () {
+    var tab = activeTab()
+    if (!tab) {
+      terminalHost.innerHTML = '<div class="panel-empty" style="padding-top:80px">没有打开的标签页<br>点击左侧小图标或顶部 “+” 新建。</div>'
+      return
+    }
+    if (tab.type === 'sftp') {
+      terminalHost.innerHTML = renderSftp(tab)
+      return
+    }
+    if (tab.type === 'cmd') { terminalHost.innerHTML = cmdTerminal(); return }
+    if (tab.type === 'powershell') { terminalHost.innerHTML = psTerminal(); return }
+    if (tab.id === 'ssh-1') { terminalHost.innerHTML = sshProdTerminal(); return }
+    if (tab.id === 'ssh-2') { terminalHost.innerHTML = sshLogsTerminal(); return }
+    terminalHost.innerHTML = sshGenericTerminal(tab)
+  }
+
+  function render () {
+    contentArea.classList.toggle('panel-open', state.sshPanelOpen)
+    renderRail()
+    renderTabs()
+    renderPlus()
+    renderPanel()
+    renderTerminal()
+  }
+
+  /* ---------- Actions ---------- */
+  function plusMainClick () {
+    state.plusMenuOpen = false
+    var t = state.plusType
+    if (t === 'cmd' || t === 'powershell') {
+      createLocalTab(t)
+    } else {
+      state.sshPanelOpen = true
+      render()
+      toast(t === 'sftp' ? '选择连接以打开 SFTP' : '选择要连接的 SSH 配置，或点击连接上的 + 新建会话')
+    }
+  }
+
+  root.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-action]')
+    if (!el) {
+      if (state.plusMenuOpen && !e.target.closest('.plus-wrap')) {
+        state.plusMenuOpen = false
+        renderPlus()
+      }
+      return
+    }
+    var action = el.dataset.action
+    switch (action) {
+      case 'rail-cmd':
+        createLocalTab('cmd')
+        break
+      case 'rail-powershell':
+        createLocalTab('powershell')
+        break
+      case 'rail-ssh':
+        state.sshPanelOpen = !state.sshPanelOpen
+        state.plusMenuOpen = false
+        if (state.sshPanelOpen) {
+          state.plusType = 'ssh'
+        }
+        render()
+        break
+      case 'select-tab':
+        setActiveTab(el.dataset.id)
+        state.sshPanelOpen = el.dataset.id === 'ssh-1' || el.dataset.id === 'ssh-2' || el.dataset.id === 'sftp-1' ? state.sshPanelOpen : state.sshPanelOpen
+        render()
+        break
+      case 'close-tab':
+        closeTab(el.dataset.id)
+        break
+      case 'plus-toggle':
+        state.plusMenuOpen = !state.plusMenuOpen
+        renderPlus()
+        break
+      case 'plus-main':
+        plusMainClick()
+        break
+      case 'menu-new-type':
+        state.plusType = el.dataset.type
+        state.plusMenuOpen = false
+        createLocalTab(el.dataset.type)
+        break
+      case 'menu-ssh-profile':
+        state.plusType = 'ssh'
+        newSshSession(el.dataset.profile)
+        break
+      case 'menu-sftp-profile':
+        state.plusType = 'sftp'
+        openSftp(el.dataset.profile)
+        break
+      case 'ssh-toggle-profile':
+        toggleProfile(el.dataset.profile)
+        break
+      case 'ssh-new-session':
+        e.stopPropagation()
+        newSshSession(el.dataset.profile)
+        break
+      case 'ssh-open-sftp':
+        e.stopPropagation()
+        openSftp(el.dataset.profile)
+        break
+      case 'ssh-close-panel':
+        state.sshPanelOpen = false
+        render()
+        break
+      case 'ssh-new-connection':
+        state.plusMenuOpen = false
+        toast('（原型）打开新建 SSH 连接表单')
+        renderPlus()
+        break
+      case 'menu-open-profiles':
+      case 'manage-connections':
+        state.plusMenuOpen = false
+        renderPlus()
+        toast('（原型）打开原有“配置与连接”选择器 / 配置页')
+        break
+      case 'open-settings':
+        toast('（原型）打开设置')
+        break
+      case 'sftp-noop':
+        toast('（原型）SFTP 操作')
+        break
+      default:
+        break
+    }
+  })
+
+  /* ---------- Demo state buttons ---------- */
+  var stateButtons = Array.prototype.slice.call(document.querySelectorAll('.state-btn'))
+  function markStateButton (name) {
+    stateButtons.forEach(function (b) { b.classList.toggle('active', b.dataset.state === name) })
+  }
+  function applyState (name) {
+    state.plusMenuOpen = false
+    if (name === 'cmd') {
+      state.activeTabId = 'cmd-1'
+      state.plusType = 'cmd'
+      state.sshPanelOpen = false
+      state.profileQuery = ''
+    } else if (name === 'ssh') {
+      state.activeTabId = 'ssh-1'
+      state.plusType = 'ssh'
+      state.sshPanelOpen = true
+      state.expanded = { prod: true }
+      state.profileQuery = ''
+    } else if (name === 'plus') {
+      state.activeTabId = 'cmd-1'
+      state.plusType = 'cmd'
+      state.sshPanelOpen = false
+      state.plusMenuOpen = true
+      state.profileQuery = ''
+    } else if (name === 'sftp') {
+      state.activeTabId = 'sftp-1'
+      state.plusType = 'sftp'
+      state.sshPanelOpen = true
+      state.expanded = { prod: true }
+      state.profileQuery = ''
+    }
+    markStateButton(name)
+    render()
+  }
+  stateButtons.forEach(function (b) {
+    b.addEventListener('click', function () { applyState(b.dataset.state) })
+  })
+
+  markStateButton('ssh')
+  render()
+})()
+</script>
+</body>
+</html>

@@ -10,6 +10,15 @@ h3 SSH
 
 .form-line
     .header
+        .title(translate) Open SFTP automatically
+        .description(translate) Show the SFTP file browser alongside newly connected SSH sessions.
+    toggle(
+        [(ngModel)]='config.store.ssh.autoOpenSftp',
+        (ngModelChange)='config.save()',
+    )
+
+.form-line
+    .header
         .title(translate) Verify host keys when connecting
     toggle(
         [(ngModel)]='config.store.ssh.verifyHostKeys',

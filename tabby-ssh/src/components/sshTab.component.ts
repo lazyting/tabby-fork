@@ -1,7 +1,7 @@
 import * as russh from 'russh'
 import { marker as _ } from '@biesbjerg/ngx-translate-extract-marker'
 import colors from 'ansi-colors'
-import { Component, Injector, HostListener } from '@angular/core'
+import { Component, HostBinding, Injector, Input } from '@angular/core'
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap'
 import { GetRecoveryTokenOptions, Platform, ProfilesService, RecoveryToken } from 'tabby-core'
 import { BaseTerminalTabComponent, ConnectableTerminalTabComponent } from 'tabby-terminal'
@@ -30,6 +30,14 @@ export class SSHTabComponent extends ConnectableTerminalTabComponent<SSHProfile>
     sftpPath = '/'
     enableToolbar = true
     activeKIPrompt: KeyboardInteractivePrompt|null = null
+
+    /** Force-open the SFTP panel as soon as the shell session is ready */
+    @Input() openSftpOnConnect = false
+
+    @HostBinding('class.sftp-open')
+    get sftpOpenClass (): boolean {
+        return this.sftpPanelVisible
+    }
 
     constructor (
         injector: Injector,
@@ -147,6 +155,7 @@ export class SSHTabComponent extends ConnectableTerminalTabComponent<SSHProfile>
     }
 
     protected onSessionDestroyed (): void {
+        this.sftpPanelVisible = false
         if (this.frontend) {
             // Session was closed abruptly
             this.write('\r\n' + colors.black.bgWhite(' SSH ') + ` ${this.sshSession?.profile.options.host}: session closed\r\n`)
@@ -169,6 +178,12 @@ export class SSHTabComponent extends ConnectableTerminalTabComponent<SSHProfile>
         await session.start()
 
         this.session?.resize(this.size.columns, this.size.rows)
+
+        if (this.openSftpOnConnect || this.config.store.ssh?.autoOpenSftp !== false) {
+            this.openSFTP().catch(error => {
+                this.logger.warn('Could not open SFTP panel automatically', error)
+            })
+        }
     }
 
     async initializeSession (): Promise<void> {
@@ -230,15 +245,17 @@ export class SSHTabComponent extends ConnectableTerminalTabComponent<SSHProfile>
     }
 
     async openSFTP (): Promise<void> {
-        this.sftpPath = await this.session?.getWorkingDirectory() ?? this.sftpPath
+        try {
+            this.sftpPath = await this.session?.getWorkingDirectory() ?? this.sftpPath
+        } catch (error) {
+            this.logger.warn('Could not determine remote working directory for SFTP', error)
+        }
+        if (this.sftpPanelVisible) {
+            return
+        }
         setTimeout(() => {
             this.sftpPanelVisible = true
         }, 100)
-    }
-
-    @HostListener('click')
-    onClick (): void {
-        this.sftpPanelVisible = false
     }
 
     protected isSessionExplicitlyTerminated (): boolean {

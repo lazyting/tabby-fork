@@ -1,7 +1,24 @@
+$sftp-panel-width: 280px;
+
 sftp-panel {
     position: absolute;
-    height: 80%;
-    width: 100%;
+    top: 0;
+    left: 0;
     bottom: 0;
+    height: 100%;
+    width: $sftp-panel-width;
     z-index: 5;
+    border-right: 1px solid rgba(255, 255, 255, .08);
+    background: var(--theme-bg-more, #151a25);
+    box-shadow: 6px 0 18px rgba(0, 0, 0, .18);
+}
+
+:host(.sftp-open) {
+    > .content {
+        margin-left: calc(#{$sftp-panel-width} + max(0px, 30px * var(--spaciness, 1) - 15px));
+    }
+
+    > terminal-toolbar {
+        left: $sftp-panel-width;
+    }
 }

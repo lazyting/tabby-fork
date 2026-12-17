@@ -27,6 +27,7 @@ export class SFTPPanelComponent {
     @Output() pathChange = new EventEmitter<string>()
     pathSegments: PathSegment[] = []
     @Input() cwdDetectionAvailable = false
+    sftpError: string|null = null
     editingPath: string|null = null
     showFilter = false
     filterText = ''
@@ -40,12 +41,19 @@ export class SFTPPanelComponent {
     ) { }
 
     async ngOnInit (): Promise<void> {
-        this.sftp = await this.session.openSFTP()
+        try {
+            this.sftp = await this.session.openSFTP()
+        } catch (error) {
+            console.warn('Could not open SFTP session', error)
+            this.sftpError = error instanceof Error ? error.message : String(error)
+            this.notifications.error(this.sftpError)
+            return
+        }
         try {
             await this.navigate(this.path)
         } catch (error) {
             console.warn('Could not navigate to', this.path, ':', error)
-            this.notifications.error(error.message)
+            this.notifications.error(error instanceof Error ? error.message : String(error))
             await this.navigate('/')
         }
     }

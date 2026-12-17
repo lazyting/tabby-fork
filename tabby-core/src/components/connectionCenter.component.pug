@@ -1,0 +1,139 @@
+.d-flex.h-100.connection-center
+    .rail
+        .rail-logo(title='Tabby')
+            i.fas.fa-layer-group
+        button.rail-btn(
+            type='button',
+            data-kind='cmd',
+            (click)='launchLocalShell("cmd")',
+            [title]='"New CMD tab"|translate'
+        )
+            span.rail-ico !{require('../icons/cmd.svg')}
+        button.rail-btn(
+            type='button',
+            data-kind='powershell',
+            (click)='launchLocalShell("powershell")',
+            [title]='"New Windows PowerShell tab"|translate'
+        )
+            span.rail-ico !{require('../icons/powershell.svg')}
+        button.rail-btn(
+            type='button',
+            data-kind='ssh',
+            [class.open]='isOpen',
+            (click)='toggle()',
+            [title]='"SSH connections"|translate'
+        )
+            span.rail-ico !{require('../icons/ssh.svg')}
+            .rail-badge(*ngIf='connectedProfileCount > 0') {{connectedProfileCount}}
+        .rail-sep
+        .rail-spacer
+        button.rail-btn(
+            type='button',
+            (click)='openProfilesSettings()',
+            [title]='"Profiles & connections"|translate'
+        )
+            i.fas.fa-layer-group
+        button.rail-btn(
+            type='button',
+            (click)='openSettings()',
+            [title]='"Settings"|translate'
+        )
+            i.fas.fa-sliders-h
+
+    .app-sidebar(*ngIf='isOpen')
+        .side-head
+            .side-title-wrap
+                span.side-kicker(translate) Connection center
+                span.side-title(translate) SSH connections
+            .side-head-actions
+                button.icon-btn(
+                    type='button',
+                    [class.on]='pinned',
+                    (click)='togglePin()',
+                    [title]='"Pin sidebar"|translate'
+                )
+                    i.fas.fa-thumbtack
+                button.icon-btn(
+                    type='button',
+                    (click)='close()',
+                    [title]='"Close"|translate'
+                )
+                    i.fas.fa-times
+
+        .side-toolbar
+            .side-search
+                i.fas.fa-search
+                input(
+                    type='text',
+                    [(ngModel)]='filter',
+                    [placeholder]='"Search connections..."|translate'
+                )
+            button.side-add-btn(
+                type='button',
+                (click)='newConnection()',
+                [title]='"New SSH connection"|translate'
+            )
+                i.fas.fa-plus
+                span(translate) New
+            button.side-tool-icon(
+                type='button',
+                (click)='loadProfiles()',
+                [title]='"Refresh"|translate'
+            )
+                i.fas.fa-sync-alt
+
+        .side-body
+            ng-container(*ngFor='let group of visibleGroups')
+                .side-group-head(
+                    [class.collapsed]='isGroupCollapsed(group)',
+                    (click)='toggleGroup(group)'
+                )
+                    i.fas.fa-chevron-right.chev
+                    i.fas.fa-folder.g-folder
+                    span.g-name {{group.name}}
+                    span.side-group-count {{group.profiles.length}}
+
+                ng-container(*ngIf='!isGroupCollapsed(group)')
+                    .conn-card(
+                        *ngFor='let profile of group.profiles',
+                        [class.connected]='isProfileConnected(profile)',
+                        (click)='openProfile(profile)'
+                    )
+                        .conn-avatar
+                            profile-icon(
+                                [icon]='profile.icon || "fas fa-server"',
+                                [color]='profile.color'
+                            )
+                            span.conn-dot
+                        .conn-info
+                            span.conn-name {{profile.name}}
+                            span.conn-addr {{profileAddress(profile)}}
+                        span.conn-badge(*ngIf='sessionCount(profile) > 0') {{sessionCount(profile)}}
+                        .conn-quick
+                            button.quick-btn(
+                                type='button',
+                                (click)='newSession(profile, $event)',
+                                [title]='"New session"|translate'
+                            )
+                                i.fas.fa-plus
+                            button.quick-btn.sftp(
+                                type='button',
+                                (click)='openSftp(profile, $event)',
+                                [title]='"Open SFTP"|translate'
+                            )
+                                i.fas.fa-folder-open
+                            button.quick-btn(
+                                *ngIf='!profile.isBuiltin',
+                                type='button',
+                                (click)='editProfile(profile, $event)',
+                                [title]='"Edit profile"|translate'
+                            )
+                                i.fas.fa-pen
+
+            .side-empty(*ngIf='visibleGroups.length === 0')
+                span(*ngIf='filter') {{ 'No matching connections' | translate }}
+                span(*ngIf='!filter') {{ 'No SSH connections yet' | translate }}
+
+        .side-foot
+            button.link-btn(type='button', (click)='openProfilesSettings()', translate) Manage connections…
+            span.foot-hint(translate) Click a connection to open

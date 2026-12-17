@@ -54,6 +54,11 @@ export class SplitTabDropZoneComponent extends SelfPositioningComponent {
     }
 
     layout () {
+        // dropZone is not bound yet when the constructor subscribes to tabDragActive$
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+        if (!this.dropZone) {
+            return
+        }
         this.setDimensions(
             this.dropZone.x,
             this.dropZone.y,

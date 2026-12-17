@@ -11,11 +11,13 @@ import { ConfigService } from '../services/config.service'
 import { ThemesService } from '../services/themes.service'
 import { UpdaterService } from '../services/updater.service'
 import { CommandService } from '../services/commands.service'
+import { ProfilesService } from '../services/profiles.service'
 
 import { BaseTabComponent } from './baseTab.component'
 import { SafeModeModalComponent } from './safeModeModal.component'
 import { TabBodyComponent } from './tabBody.component'
 import { SplitTabComponent } from './splitTab.component'
+import { ConnectionCenterComponent } from './connectionCenter.component'
 import { AppService, Command, CommandLocation, FileTransfer, HostWindowService, PlatformService } from '../api'
 
 function makeTabAnimation (dimension: string, size: number) {
@@ -72,6 +74,7 @@ export class AppRootComponent {
     @HostBinding('class.no-tabs') noTabs = true
     @ViewChildren(TabBodyComponent) tabBodies: TabBodyComponent[]
     @ViewChild('activeTransfersDropdown') activeTransfersDropdown: NgbDropdown
+    @ViewChild(ConnectionCenterComponent) connectionCenter: ConnectionCenterComponent
     unsortedTabs: BaseTabComponent[] = []
     updatesAvailable = false
     activeTransfers: FileTransfer[] = []
@@ -80,6 +83,7 @@ export class AppRootComponent {
     constructor (
         private hotkeys: HotkeysService,
         private commands: CommandService,
+        private profilesService: ProfilesService,
         public updater: UpdaterService,
         public hostWindow: HostWindowService,
         public hostApp: HostAppService,
@@ -226,7 +230,26 @@ export class AppRootComponent {
 
     private async getToolbarButtons (aboveZero: boolean): Promise<Command[]> {
         return (await this.commands.getCommands({ tab: this.app.activeTab ?? undefined }))
-            .filter(x => x.locations.includes(aboveZero ? CommandLocation.RightToolbar : CommandLocation.LeftToolbar))
+            .filter(x =>
+                x.locations.includes(aboveZero ? CommandLocation.RightToolbar : CommandLocation.LeftToolbar) &&
+                // The typed "+" dropdown below replaces the old new-tab / profiles toolbar buttons
+                !(!aboveZero && ['core:profile-selector', 'local:new-tab'].includes(x.id)),
+            )
+    }
+
+    async launchLocalShell (shellType: 'cmd'|'powershell'): Promise<void> {
+        await this.connectionCenter.launchLocalShell(shellType)
+    }
+
+    openConnectionCenter (): void {
+        this.connectionCenter.open()
+    }
+
+    async showProfileSelector (): Promise<void> {
+        const profile = await this.profilesService.showProfileSelector().catch(() => null)
+        if (profile) {
+            await this.profilesService.launchProfile(profile)
+        }
     }
 
     toggleMaximize (): void {

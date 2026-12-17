@@ -6,6 +6,8 @@ title-bar(
 )
 
 .window.d-flex
+    app-connection-center(*ngIf='ready')
+
     profile-tree(
         *ngIf='ready && config.store.showProfileTree',
         [class.mac-inset]='hostApp.platform == Platform.macOS \
@@ -49,6 +51,30 @@ title-bar(
                 )
 
             .btn-group.background
+                .d-flex(
+                    ngbDropdown,
+                    container='body'
+                )
+                    button.btn.btn-secondary.btn-tab-bar.new-tab-btn(
+                        ngbDropdownToggle,
+                        [ngbTooltip]='"New tab"|translate'
+                    ) !{require('../icons/plus.svg')}
+                    .dropdown-menu.new-tab-menu(ngbDropdownMenu)
+                        button.dropdown-item(ngbDropdownItem, (click)='launchLocalShell("cmd")')
+                            i.fas.fa-fw.fa-terminal.me-2
+                            span CMD
+                        button.dropdown-item(ngbDropdownItem, (click)='launchLocalShell("powershell")')
+                            i.fas.fa-fw.fa-window-maximize.me-2
+                            span Windows PowerShell
+                        .dropdown-divider
+                        button.dropdown-item(ngbDropdownItem, (click)='openConnectionCenter()')
+                            i.fas.fa-fw.fa-key.me-2
+                            span(translate) SSH connections…
+                        .dropdown-divider
+                        button.dropdown-item(ngbDropdownItem, (click)='showProfileSelector()')
+                            i.fas.fa-fw.fa-layer-group.me-2
+                            span(translate) All profiles & connections…
+
                 .d-flex(
                     *ngFor='let button of leftToolbarButtons'
                 )
