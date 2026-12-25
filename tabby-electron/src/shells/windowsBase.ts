@@ -5,6 +5,17 @@ import { ConfigService, HostAppService } from 'tabby-core'
 
 import { ShellProvider } from 'tabby-local'
 
+/**
+ * Linux-style convenience commands for the stock Windows shells:
+ * `ls` lists names only, `ll` shows a detailed listing. Existing
+ * user-defined aliases/functions are left alone.
+ */
+export const WINDOWS_CMD_ALIASES = ['doskey', 'ls=dir', '/b', '$*', '&', 'doskey', 'll=dir', '$*']
+export const WINDOWS_POWERSHELL_ALIASES = [
+    'if (-not (Get-Command ll -ErrorAction SilentlyContinue)) { function global:ll { Get-ChildItem -Force @args } }',
+    'if (-not (Get-Command ls -ErrorAction SilentlyContinue)) { function global:ls { Get-ChildItem @args } }',
+].join('; ')
+
 export abstract class WindowsBaseShellProvider extends ShellProvider {
     constructor (
         protected hostApp: HostAppService,

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core'
 import { HostAppService, ConfigService, Platform } from 'tabby-core'
 
 import { Shell } from 'tabby-local'
-import { WindowsBaseShellProvider } from './windowsBase'
+import { WINDOWS_POWERSHELL_ALIASES, WindowsBaseShellProvider } from './windowsBase'
 
 /* eslint-disable block-scoped-var */
 
@@ -43,7 +43,7 @@ export class PowerShellCoreShellProvider extends WindowsBaseShellProvider {
             id: 'powershell-core',
             name: 'PowerShell Core',
             command: pwshPath,
-            args: ['-nologo'],
+            args: ['-nologo', '-noexit', '-command', WINDOWS_POWERSHELL_ALIASES],
             icon: require('../icons/powershell-core.svg'),
             env: this.getEnvironment(),
             shellType: 'powershell',

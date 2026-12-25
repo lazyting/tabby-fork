@@ -4,7 +4,7 @@ import { HostAppService, Platform, ConfigService } from 'tabby-core'
 import { ElectronService } from '../services/electron.service'
 
 import { Shell } from 'tabby-local'
-import { WindowsBaseShellProvider } from './windowsBase'
+import { WINDOWS_CMD_ALIASES, WINDOWS_POWERSHELL_ALIASES, WindowsBaseShellProvider } from './windowsBase'
 
 /** @hidden */
 @Injectable()
@@ -44,7 +44,7 @@ export class WindowsStockShellsProvider extends WindowsBaseShellProvider {
                 id: 'clink',
                 name: 'CMD (clink)',
                 command: 'cmd.exe',
-                args: ['/k', clinkPath, 'inject'],
+                args: ['/k', clinkPath, 'inject', '&', ...WINDOWS_CMD_ALIASES],
                 env: {
                     // Tell clink not to emulate ANSI handling
                     WT_SESSION: '0',
@@ -56,6 +56,7 @@ export class WindowsStockShellsProvider extends WindowsBaseShellProvider {
                 id: 'cmd',
                 name: 'CMD (stock)',
                 command: 'cmd.exe',
+                args: ['/k', ...WINDOWS_CMD_ALIASES],
                 env: {},
                 icon: require('../icons/cmd.svg'),
                 shellType: 'cmd',
@@ -71,7 +72,7 @@ export class WindowsStockShellsProvider extends WindowsBaseShellProvider {
                 id: 'powershell',
                 name: 'PowerShell',
                 command: powershellPath,
-                args: ['-nologo'],
+                args: ['-nologo', '-noexit', '-command', WINDOWS_POWERSHELL_ALIASES],
                 icon: require('../icons/powershell.svg'),
                 env: this.getEnvironment(),
                 shellType: 'powershell',

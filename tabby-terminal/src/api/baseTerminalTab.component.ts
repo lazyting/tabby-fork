@@ -235,15 +235,25 @@ export class BaseTerminalTabComponent<P extends BaseTerminalProfile> extends Bas
                 return
             }
             switch (hotkey) {
-                case 'ctrl-c':
-                    if (this.frontend?.getSelection()) {
+                case 'ctrl-c': {
+                    const terminalSelection = this.frontend?.getSelection()
+                    // Text selected elsewhere in the UI (sidebar, SFTP panel, ...);
+                    // ignore stray selections held by the terminal's own textarea.
+                    const uiSelection = this.content?.nativeElement?.contains(document.activeElement)
+                        ? ''
+                        : window.getSelection()?.toString() ?? ''
+                    if (terminalSelection && this.frontend) {
                         this.frontend.copySelection()
                         this.frontend.clearSelection()
+                        this.notifications.notice(this.translate.instant('Copied'))
+                    } else if (uiSelection) {
+                        this.platform.setClipboard({ text: uiSelection })
                         this.notifications.notice(this.translate.instant('Copied'))
                     } else {
                         this.forEachFocusedTerminalPane(tab => tab.sendInput('\x03'))
                     }
                     break
+                }
                 case 'previous-word':
                     this.forEachFocusedTerminalPane(tab => {
                         tab.sendInput({
